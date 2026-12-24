@@ -21,7 +21,7 @@
 
 El código es público y los datos no: cada corpus es un floppy en `~/.doll/floppies/`, con su configuración, su índice y sus preguntas de evaluación. Los ejemplos y las pruebas usan solo la bóveda ficticia de `tests/boveda/`.
 
-Documentación completa: [remih06.github.io/Doll](https://remih06.github.io/Doll/). Para que un agente use Doll hay dos skills de ejemplo en [`skills/`](skills/).
+Documentación completa: [docs.remlam.dev/Doll](https://docs.remlam.dev/Doll/). Para que un agente use Doll hay dos skills de ejemplo en [`skills/`](skills/).
 
 ```diff
 - En desarrollo: funciona en la CLI; la interfaz puede cambiar.
@@ -29,7 +29,7 @@ Documentación completa: [remih06.github.io/Doll](https://remih06.github.io/Doll
 
 ## Instalación
 
-1. Instala [uv](https://docs.astral.sh/uv/) y [Rust](https://rustup.rs/): `uv sync` compila `doll-parser` con `cargo`. Sin Rust, ver [Instalar sin Rust](https://remih06.github.io/Doll/#sin-rust).
+1. Instala [uv](https://docs.astral.sh/uv/) y [Rust](https://rustup.rs/): `uv sync` compila `doll-parser` con `cargo`. Sin Rust, ver [Instalar sin Rust](https://docs.remlam.dev/Doll/#sin-rust).
 2. Clona el repo y sincroniza el entorno:
 
 ```bash
@@ -39,7 +39,7 @@ uv sync
 uv run pytest
 ```
 
-3. Crea un floppy: `~/.doll/floppies/notas/floppy.toml` con la carpeta de tus notas (todas las claves en [configuración](https://remih06.github.io/Doll/#configuracion)):
+3. Crea un floppy: `~/.doll/floppies/notas/floppy.toml` con la carpeta de tus notas (todas las claves en [configuración](https://docs.remlam.dev/Doll/#configuracion)):
 
 ```toml
 fuente = "/ruta/a/tus/notas"
@@ -63,10 +63,10 @@ uv run doll buscar "escape de áncora"
 - `doll preguntar "consulta" [-k N] [--tipo T] [--dominio D]`: respuesta con citas verificadas.
 - `doll acomodar RUTA...`: propone dónde va cada nota; no escribe nada.
 - `doll montar [NOMBRE]`: monta un floppy para la CLI, el MCP y el panel de Bakery; sin nombre, lista los floppies y marca el montado.
-- `doll exportar [-o ARCHIVO] [--con-eval]`: zip firmado del floppy, sin lo excluido ni lo que oculta `mcp_excluir` (ver [compartir](https://remih06.github.io/Doll/#compartir)).
+- `doll exportar [-o ARCHIVO] [--con-eval]`: zip firmado del floppy, sin lo excluido ni lo que oculta `mcp_excluir` (ver [compartir](https://docs.remlam.dev/Doll/#compartir)).
 - `doll importar ZIP [--nombre N]`: instala un floppy desde un zip; si no lo firmaste tú, entra como de terceros.
-- `doll mcp`: servidor MCP por stdio, con las herramientas `buscar`, `buscar_inspiracion` y `preguntar_notas`. Cada llamada usa el floppy montado en ese momento. Cómo registrarlo en Claude Code: [MCP](https://remih06.github.io/Doll/#mcp).
-- `doll evaluar [--motor fts|grep] [--generacion] [--set NOMBRE] [-k N]`: mide contra `eval/<set>.toml` del floppy (ver [evaluación](https://remih06.github.io/Doll/#evaluacion)).
+- `doll mcp`: servidor MCP por stdio, con las herramientas `buscar`, `buscar_inspiracion` y `preguntar_notas`. Cada llamada usa el floppy montado en ese momento. Cómo registrarlo en Claude Code: [MCP](https://docs.remlam.dev/Doll/#mcp).
+- `doll evaluar [--motor fts|grep] [--generacion] [--set NOMBRE] [-k N]`: mide contra `eval/<set>.toml` del floppy (ver [evaluación](https://docs.remlam.dev/Doll/#evaluacion)).
 - `--floppy NOMBRE`, antes del comando: usa ese floppy y no el montado, solo en ese comando.
 
 ```bash
@@ -93,7 +93,7 @@ uv run doll preguntar "¿Cuándo se inventó el escape de áncora?"
 
 ## Limitaciones
 
-Medido con un modelo local sobre un corpus real de 521 notas; detalle, sets y lo que se probó y se descartó en [evaluación](https://remih06.github.io/Doll/#evaluacion).
+Medido con un modelo local sobre un corpus real de 521 notas; detalle, sets y lo que se probó y se descartó en [evaluación](https://docs.remlam.dev/Doll/#evaluacion).
 
 - `preguntar` citó todas sus notas en 19 de 22 preguntas de un set nuevo, y en los sets de ajuste baja a cerca del 75 %. Una cita verificada prueba que el texto existe, no que responda la pregunta.
 - Rechazó las 11 preguntas sin respuesta de ese set, pero en otras pruebas limpias solo 5 de 7.
