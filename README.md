@@ -66,6 +66,7 @@ uv run doll buscar "escape de áncora"
 - `doll exportar [-o ARCHIVO] [--con-eval]`: zip firmado del floppy, sin lo excluido ni lo que oculta `mcp_excluir` (ver [compartir](https://docs.remlam.dev/Doll/#compartir)).
 - `doll importar ZIP [--nombre N]`: instala un floppy desde un zip; si no lo firmaste tú, entra como de terceros.
 - `doll mcp`: servidor MCP por stdio, con las herramientas `buscar`, `buscar_inspiracion` y `preguntar_notas`. Cada llamada usa el floppy montado en ese momento. Cómo registrarlo en Claude Code: [MCP](https://docs.remlam.dev/Doll/#mcp).
+- `doll servir [--host H] [--puerto N]`: servicio HTTP para quien llama al modelo por su cuenta, como Wicker: Doll arma el pedido y verifica la respuesta. Sin autenticación, solo en `127.0.0.1:8130` por defecto (ver [servicio](https://docs.remlam.dev/Doll/#servicio)).
 - `doll evaluar [--motor fts|grep] [--generacion] [--set NOMBRE] [-k N]`: mide contra `eval/<set>.toml` del floppy (ver [evaluación](https://docs.remlam.dev/Doll/#evaluacion)).
 - `--floppy NOMBRE`, antes del comando: usa ese floppy y no el montado, solo en ese comando.
 
@@ -88,6 +89,7 @@ uv run doll preguntar "¿Cuándo se inventó el escape de áncora?"
 - Un enlace a una nota excluida se tapa en el índice: no queda ni su nombre.
 - `acomodar` propone clase y enlaces para notas de inspiración, y carpeta, `tipo`, `estado`, dominio, proyecto y enlaces para las demás. La propuesta la aplica una persona.
 - Servidor MCP para consultar las notas desde Claude Code.
+- Servicio HTTP sin estado que separa buscar y verificar de generar: quien lo usa pone el modelo, y solo sale una respuesta con citas comprobadas o "no encontrado".
 - Log local con tiempos y conteos, sin preguntas ni fragmentos.
 - `buscar` sigue funcionando sin modelo, y `preguntar` lo dice y entrega los fragmentos.
 
@@ -99,7 +101,7 @@ Medido con un modelo local sobre un corpus real de 521 notas; detalle, sets y lo
 - Rechazó las 11 preguntas sin respuesta de ese set, pero en otras pruebas limpias solo 5 de 7.
 - `buscar` y `preguntar` buscan por palabras. La búsqueda por sentido (71 % de recall@5 contra 58 % de FTS5) solo cubre notas de terceros.
 - Agregar notas puede bajar el recall de las que ya estaban: al crecer el corpus hay que volver a medir.
-- En PDF y HTML, la cita cayó en la página o sección del dato en 9 de 10 y en 8 de 11. Una pregunta en español sobre un documento en inglés no siempre trae la sección, y un PDF escaneado no entra.
+- En PDF y HTML, la cita cayó en la página o sección del dato en 9 de 10 y en 9 de 11. Una pregunta en español sobre un documento en inglés no siempre trae la sección, y un PDF escaneado no entra.
 - Al exportar se tapan enlaces y rutas con carpeta hacia lo que no sale, pero no el nombre suelto de una nota excluida escrito en otra: hay que revisar el zip antes de compartirlo.
 - `acomodar` acierta la carpeta en 87 % y el proyecto en 88 %, pero `tipo` en 73 %: es una sugerencia que hay que revisar. Ningún set es del todo ciego.
 

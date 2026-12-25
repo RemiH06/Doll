@@ -12,22 +12,14 @@ FLOPPY = """floppy names one of the user's collections (their notes, class mater
 leave it out to use the one the user mounted. Never assume another one exists: the user names it."""
 
 
-def _cargar(nombre: str | None) -> corpus_mod.Corpus:
-    corpus = corpus_mod.cargar(nombre)
-    # Por MCP el texto entra a sesiones de otros proyectos: sin esta decisión escrita no se entrega nada.
-    if corpus.mcp_excluir is None:
-        raise SystemExit(f"Define mcp_excluir en el floppy {corpus.nombre!r}; `mcp_excluir = []` si nada debe quedar fuera")
-    return corpus
-
-
 def crear(nombre: str | None = None) -> MCPServer:
     """Sin nombre, cada llamada usa el floppy montado en ese momento: montar otro no pide reiniciar la sesión."""
-    _cargar(nombre)  # un floppy roto falla al arrancar, no en la primera llamada
+    corpus_mod.cargar_entregable(nombre)  # un floppy roto falla al arrancar, no en la primera llamada
     mcp = MCPServer("doll")
 
     def abrir(floppy: str | None):
         try:
-            corpus = _cargar(floppy or nombre)
+            corpus = corpus_mod.cargar_entregable(floppy or nombre)
         except SystemExit as e:  # SystemExit tumbaría el servidor: el MCP solo atrapa Exception
             raise ToolError(str(e)) from None
         # Una conexión por llamada: SQLite no se comparte entre hilos.

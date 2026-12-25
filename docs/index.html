@@ -280,6 +280,7 @@ Inventado hacia 1657. Es el más común en relojes de torre porque tolera un pé
           <tr><td><code>doll exportar</code></td><td>Zip firmado del floppy, sin lo excluido ni lo que oculta <code>mcp_excluir</code>. Opciones: <code>-o ARCHIVO</code>, <code>--con-eval</code>. Ver <a href="#compartir">compartir</a>.</td></tr>
           <tr><td><code>doll importar ZIP</code></td><td>Instala un floppy desde un zip y rehace su índice. Si no lo firmaste tú, entra completo como de terceros. Opción: <code>--nombre N</code>.</td></tr>
           <tr><td><code>doll mcp</code></td><td>Servidor MCP por stdio con <code>buscar</code>, <code>buscar_inspiracion</code> y <code>preguntar_notas</code>. Cada llamada usa el floppy montado en ese momento.</td></tr>
+          <tr><td><code>doll servir</code></td><td>Servicio HTTP para quien llama al modelo por su cuenta. Opciones: <code>--host H</code> (<code>127.0.0.1</code>), <code>--puerto N</code> (<code>8130</code>). Ver <a href="#servicio">servicio</a>.</td></tr>
           <tr><td><code>doll evaluar</code></td><td>Mide contra <code>eval/&lt;set&gt;.toml</code> del floppy. Opciones: <code>--set NOMBRE</code>, <code>--motor fts|grep</code>, <code>--generacion</code>, <code>-k N</code>.</td></tr>
           <tr><td><code>--floppy NOMBRE</code></td><td>Antes del comando, usa ese floppy y no el montado, solo en ese comando.</td></tr>
         </tbody>
@@ -322,7 +323,7 @@ mcp_excluir = ["borradores/**"]
           <tr><td><code>tapar</code></td><td>Frases que no se guardan en el índice, como un nombre o un número de cuenta dentro de un PDF. No distingue mayúsculas, acentos ni espacios o guiones bajos entre palabras. El nombre del archivo no se tapa: para eso, <code>mcp_excluir</code>.</td></tr>
           <tr><td><code>excluir</code></td><td>Notas que no entran al índice. <code>gente/**</code> y <code>life/**</code> quedan fuera siempre.</td></tr>
           <tr><td><code>terceros</code></td><td>Notas escritas por otros (recortes, reels). Su texto va marcado como no confiable, ocupan a lo más 2 de los primeros lugares y son las únicas que entran a la búsqueda por sentido. Con <code>["**"]</code> todo el floppy es de terceros y el tope no aplica.</td></tr>
-          <tr><td><code>mcp_excluir</code></td><td>Notas que el MCP no entrega, aunque la CLI sí. Es obligatoria para arrancar el servidor: <code>[]</code> si no quieres ocultar nada.</td></tr>
+          <tr><td><code>mcp_excluir</code></td><td>Notas que el MCP y el servicio HTTP no entregan, aunque la CLI sí. Es obligatoria en los dos: <code>[]</code> si no quieres ocultar nada.</td></tr>
           <tr><td><code>version</code></td><td>Un entero que subes antes de cada <code>doll exportar</code>. Quien importa solo reemplaza su copia por una versión mayor.</td></tr>
           <tr><td><code>alcances</code></td><td>Opcional. Si la pregunta coincide con la regex, <code>preguntar</code> busca solo en esa carpeta y la frase no cuenta como tema.</td></tr>
         </tbody>
@@ -342,6 +343,14 @@ uv run doll montar notas</code></pre></div>
       <h3 id="mcp">MCP</h3>
       <div class="codigo"><pre><code><span class="p">$ </span>claude mcp add --scope user doll -- uv run --no-sync --project /ruta/a/Doll doll mcp</code></pre></div>
       <p><code>--no-sync</code> evita que <code>uv</code> intente reinstalar <code>doll.exe</code> al arrancar: en Windows eso falla si otra sesión tiene el servidor abierto. Después de un <code>uv sync</code>, reinicia las sesiones que usan el MCP.</p>
+      <h3 id="servicio">Servicio HTTP</h3>
+      <p><code>doll servir</code> parte <code>preguntar</code> en dos para que otro programa ponga el modelo, con su propia fila y sus cuotas. Doll busca, arma el pedido y verifica las citas; en este camino nunca llama al modelo. Es una sola ruta, <code>POST /</code>, y no guarda nada entre llamadas:</p>
+      <div class="codigo"><pre><code><span class="c"># 1. la pregunta: contesta {"pedir": {...}}, el cuerpo para /v1/chat/completions</span>
+{"floppy": "notas", "consulta": "¿Cuándo se inventó el escape de áncora?"}
+<span class="c"># 2. con el texto que dio el modelo: contesta {"final": "...", "citas": [...], "no_encontrado": false}</span>
+{"floppy": "notas", "consulta": "¿Cuándo se inventó el escape de áncora?", "salida": "...", "intento": 1}</code></pre></div>
+      <p>Si una cita no aparece en el texto, el paso 2 devuelve otro <code>pedir</code> y se repite una sola vez, con <code>"intento": 2</code>. Si la búsqueda no encuentra nada, <code>final</code> sale desde el paso 1, sin gastar modelo. <code>final</code> ya trae las citas escritas y la marca de terceros. <code>floppy</code> es obligatorio: el servicio no usa el montado, y contesta 404 si no existe o no define <code>mcp_excluir</code>, que aquí también se respeta.</p>
+      <p class="nota">No tiene autenticación. Déjalo en <code>127.0.0.1</code> o dentro de un contenedor sin puertos publicados, con un <code>DOLL_HOME</code> que solo tenga los floppies que quieres entregar.</p>
       <details id="sin-rust">
         <summary>Instalar sin Rust</summary>
         <p>Compila <code>doll-parser</code> donde sí haya Rust y lleva el wheel:</p>
@@ -391,7 +400,7 @@ uv pip install -e . --no-sources</code></pre></div>
           <tr><td><code>acomodar</code>, inspiración</td><td>Clase <span class="cifra">29/34</span> (85 %), enlaces <span class="cifra">29/34</span>.</td></tr>
           <tr><td><code>acomodar</code>, resto</td><td>Carpeta <span class="cifra">26/30</span>, <code>tipo</code> <span class="cifra">22/30</span>, <code>estado</code> <span class="cifra">22/30</span>, dominio <span class="cifra">29/30</span>, proyecto <span class="cifra">15/17</span>. Enlaces: precisión 0.31, recall 0.42.</td></tr>
           <tr><td>PDF, material escolar</td><td>359 PDFs: recall@5 <span class="cifra">0.90</span>; la cita cae en la página del dato en <span class="cifra">9/10</span>; sin respuesta, <span class="cifra">5/5</span>. 36 PDFs escaneados no tienen texto.</td></tr>
-          <tr><td>HTML, documentación</td><td>17 páginas: recall@5 <span class="cifra">0.91</span>; la cita cae en la sección del dato en <span class="cifra">8/11</span>; sin respuesta, <span class="cifra">5/5</span>.</td></tr>
+          <tr><td>HTML, documentación</td><td>20 páginas: recall@5 <span class="cifra">0.91</span>; la cita cae en la sección del dato en <span class="cifra">9/11</span>; sin respuesta, <span class="cifra">5/5</span>.</td></tr>
         </tbody>
       </table></div>
       <h3>Limitaciones</h3>

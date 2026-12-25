@@ -156,6 +156,19 @@ def _mcp(args) -> None:
     crear(args.floppy).run()
 
 
+def _servir(args) -> None:
+    from doll import servicio
+
+    if args.floppy:
+        raise SystemExit("`servir` no usa --floppy: cada petición dice el suyo")
+    with servicio.crear(args.host, args.puerto) as servidor:
+        print(f"Doll en http://{args.host}:{args.puerto}", flush=True)
+        try:
+            servidor.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
 def _exportar(args) -> None:
     from doll import floppy
 
@@ -278,6 +291,11 @@ def main() -> None:
 
     mc = subs.add_parser("mcp", help="servidor MCP por stdio; sin --floppy, sigue al montado en cada llamada")
     mc.set_defaults(func=_mcp)
+
+    se = subs.add_parser("servir", help="servicio HTTP sin autenticación para quien llama al modelo por su cuenta (Wicker)")
+    se.add_argument("--host", default="127.0.0.1", help="otro solo dentro de un contenedor sin puertos publicados")
+    se.add_argument("--puerto", type=int, default=8130)
+    se.set_defaults(func=_servir)
 
     args = parser.parse_args()
     args.func(args)

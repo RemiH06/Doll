@@ -172,3 +172,11 @@ def cargar(nombre: str | None = None) -> Corpus:
         raise SystemExit(f"`tapar` en el floppy {nombre!r}: cada frase, de 3 caracteres o más")
     return Corpus(nombre, ruta, tuple(datos.get("excluir", ())), tuple(datos.get("terceros", ())),
                   None if mcp_excluir is None else tuple(mcp_excluir), alcances, incluir, tapar, version, importado)
+
+
+def cargar_entregable(nombre: str | None = None) -> Corpus:
+    """Para el MCP y el servicio: su texto llega a otros proyectos o personas. Sin esa decisión escrita no se entrega nada."""
+    corpus = cargar(nombre)
+    if corpus.mcp_excluir is None:
+        raise SystemExit(f"Define mcp_excluir en el floppy {corpus.nombre!r}; `mcp_excluir = []` si nada debe quedar fuera")
+    return corpus
