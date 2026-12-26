@@ -1,0 +1,44 @@
+# `doll servir` para Wicker, en la misma máquina. No pide llave: por eso no publica puertos y vive en una red interna
+# que solo comparte con Wicker (`wicker-doll`, la crea el compose de Wicker). No sale a internet y no toca al host.
+#
+# Solo entrega lo que hay en su volumen. Antes de levantarlo, ~/.config/doll-servicio lleva dos archivos:
+#   doll.toml   [instalacion] con `dueno`, sin `llave`: aquí se comprueban firmas, no se firma
+#   firmantes   la llave pública que firma tus floppies, igual que en ~/.doll/firmantes
+#
+# Agregar o actualizar un floppy (el zip lo hace `doll exportar`; debe decir "importado como propio"):
+#   docker compose run --rm -T -v /ruta/docs-v1.zip:/tmp/f.zip:ro doll importar /tmp/f.zip
+# Quitarlo:
+#   docker compose exec doll rm -r /datos/floppies/<nombre>
+# Levantar: docker compose up -d --build
+name: doll
+
+services:
+  doll:
+    build: .
+    image: doll:local
+    init: true  # Python como PID 1 ignora SIGTERM: sin esto, cada `down` espera 10 s y lo mata
+    restart: unless-stopped
+    networks: [wicker-doll]
+    volumes:
+      - datos:/datos
+      - ${HOME}/.config/doll-servicio/doll.toml:/datos/doll.toml:ro
+      - ${HOME}/.config/doll-servicio/firmantes:/datos/firmantes:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8130), 2)"]
+      interval: 60s
+      timeout: 5s
+      start_period: 10s
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 64
+
+networks:
+  wicker-doll:
+    external: true
+
+volumes:
+  datos:

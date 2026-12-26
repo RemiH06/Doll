@@ -350,7 +350,7 @@ uv run doll montar notas</code></pre></div>
 <span class="c"># 2. con el texto que dio el modelo: contesta {"final": "...", "citas": [...], "no_encontrado": false}</span>
 {"floppy": "notas", "consulta": "¿Cuándo se inventó el escape de áncora?", "salida": "...", "intento": 1}</code></pre></div>
       <p>Si una cita no aparece en el texto, el paso 2 devuelve otro <code>pedir</code> y se repite una sola vez, con <code>"intento": 2</code>. Si la búsqueda no encuentra nada, <code>final</code> sale desde el paso 1, sin gastar modelo. <code>final</code> ya trae las citas escritas y la marca de terceros. <code>floppy</code> es obligatorio: el servicio no usa el montado, y contesta 404 si no existe o no define <code>mcp_excluir</code>, que aquí también se respeta.</p>
-      <p class="nota">No tiene autenticación. Déjalo en <code>127.0.0.1</code> o dentro de un contenedor sin puertos publicados, con un <code>DOLL_HOME</code> que solo tenga los floppies que quieres entregar.</p>
+      <p class="nota">No tiene autenticación. Déjalo en <code>127.0.0.1</code> o dentro de un contenedor sin puertos publicados, con un <code>DOLL_HOME</code> que solo tenga los floppies que quieres entregar. El <code>Dockerfile</code> y el <code>compose.yaml</code> del repo hacen eso: red interna sin salida a internet, sin puertos en el host, y los floppies entran al volumen con <code>doll importar</code>.</p>
       <details id="sin-rust">
         <summary>Instalar sin Rust</summary>
         <p>Compila <code>doll-parser</code> donde sí haya Rust y lleva el wheel:</p>
