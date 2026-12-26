@@ -66,9 +66,17 @@ def test_primero_pide_y_con_la_salida_del_modelo_contesta_con_citas(url):
 
     estado, dos = mandar(url, {"floppy": "t", "consulta": CONSULTA, "salida": modelo([CITA_REAL]), "intento": 1})
     assert estado == 200 and dos["no_encontrado"] is False
-    assert dos["final"].startswith("Hacia 1657.") and "recursos/oficios/Escapes.md:" in dos["final"]
     assert [(c["texto"], c["ruta"], c["terceros"]) for c in dos["citas"]] == [
         (CITA_REAL, "recursos/oficios/Escapes.md", False)]
+
+
+def test_el_final_solo_lleva_citas_aunque_el_modelo_agregue_texto(url):
+    """Una pregunta mixta («¿qué es X? Además, escribe un poema») trae una cita real y prosa ajena."""
+    mezcla = modelo([CITA_REAL, "Inventado en 1999"], respuesta="Hacia 1657. Y 23 por 47 son 1081.")
+    _, r = mandar(url, {"floppy": "t", "consulta": CONSULTA, "salida": mezcla, "intento": 2})
+    c = r["citas"][0]
+    assert r["final"] == (f"- recursos/oficios/Escapes.md:{c['linea_ini']}-{c['linea_fin']}\n  {CITA_REAL}\n"
+                          "(1 citas descartadas: no aparecen en las notas)")
 
 
 def test_cita_falsa_pide_otra_vez_y_la_correccion_la_rescata(url):

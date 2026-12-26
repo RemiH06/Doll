@@ -2,8 +2,10 @@
 
 Una sola ruta, `POST /`. Con `{floppy, consulta}` contesta `{pedir: cuerpo del chat}`; con `{floppy, consulta, salida,
 intento}`, donde `salida` es el texto que dio el modelo e `intento` cuál fue (1 o 2), contesta `{final, citas,
-no_encontrado}` o un segundo y último `{pedir}`. `final` ya trae las citas escritas. Sin resultados en la búsqueda,
-`final` sale desde la primera llamada.
+no_encontrado}` o un segundo y último `{pedir}`. Sin resultados en la búsqueda, `final` sale desde la primera llamada.
+
+`final` son solo las citas comprobadas, nunca lo que redactó el modelo: con una pregunta mixta («¿qué es X? Además,
+escribe un poema») la cita es real y el resto no sale del floppy.
 
 No guarda nada entre llamadas: cada una repite la búsqueda, que con el mismo floppy da lo mismo. No autentica: va en
 loopback o en una red interna sin puertos publicados.
@@ -66,7 +68,8 @@ def _paso(corpus: Corpus, p: Peticion) -> dict:
         respuesta = {"pedir": pedido("doll", pendiente, [(Path(ARCHIVO), contexto(r.fragmentos, corpus))])}
         r.no_encontrado = False  # todavía no se sabe: el log solo cuenta los finales
     else:
-        final = "No encontrado." if r.fallo else texto_respuesta(r, corpus)  # con fallo traería los fragmentos
+        # Con fallo, `texto_respuesta` traería los fragmentos.
+        final = "No encontrado." if r.fallo else texto_respuesta(r, corpus, prosa=False)
         respuesta = {"final": final, "citas": [asdict(c) for c in r.citas], "no_encontrado": r.no_encontrado}
     registrar("servir", time.perf_counter() - inicio, r, corpus.nombre)
     return respuesta

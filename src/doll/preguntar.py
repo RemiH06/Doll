@@ -108,14 +108,15 @@ def texto_fragmentos(fragmentos: list[Resultado], corpus: Corpus) -> str:
     return "\n".join(partes)
 
 
-def texto_respuesta(r: Respuesta, corpus: Corpus) -> str:
+def texto_respuesta(r: Respuesta, corpus: Corpus, prosa: bool = True) -> str:
+    """Sin `prosa` solo salen las citas: lo que redactó el modelo no está comprobado."""
     if r.fallo:
         return f"Sin respuesta generada: {r.fallo}\nFragmentos recuperados:\n\n{texto_fragmentos(r.fragmentos, corpus)}"
     if r.faltan:
         return f"No encontrado: las notas no mencionan {', '.join(r.faltan)}."
     if r.no_encontrado:
         return "No encontrado."
-    lineas = [f"{r.texto}\n"]
+    lineas = [f"{r.texto}\n"] if prosa else []
     for c in r.citas:
         aviso = f" [{AVISO_TERCEROS}]" if c.terceros else ""
         lineas.append(f"- {ubicacion(c.ruta, c.linea_ini, c.linea_fin)}{aviso}\n  {c.texto}")
